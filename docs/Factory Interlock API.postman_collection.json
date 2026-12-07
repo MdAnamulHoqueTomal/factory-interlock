@@ -1,0 +1,110 @@
+{
+  "info": {
+    "name": "Factory Interlock API",
+    "description": "Requests for the Factory Floor Traffic and Bay Interlock System. Set baseUrl to the running server, usually http://localhost:3000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "junctionId", "value": "A" },
+    { "key": "eventId", "value": "telemetry-example-001" },
+    { "key": "vehicleId", "value": "truck-001" }
+  ],
+  "item": [
+    {
+      "name": "Junctions",
+      "item": [
+        {
+          "name": "List junctions",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/junctions" }
+        },
+        {
+          "name": "Get junction state",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/junctions/{{junctionId}}" }
+        },
+        {
+          "name": "Create junction B",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"id\": \"B\",\n  \"name\": \"Junction B\",\n  \"timing\": {\n    \"yellowMs\": 5000,\n    \"allRedMs\": 2000,\n    \"minGreenMs\": 10000,\n    \"manualTtlMs\": 60000\n  }\n}" },
+            "url": "{{baseUrl}}/api/junctions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Telemetry",
+      "item": [
+        {
+          "name": "Vehicle arrives",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"event_id\": \"{{eventId}}\",\n  \"junction_id\": \"{{junctionId}}\",\n  \"vehicle_id\": \"{{vehicleId}}\",\n  \"vehicle_type\": \"TRUCK\",\n  \"event_type\": \"VEHICLE_ARRIVED\",\n  \"direction\": \"N\",\n  \"sequence_no\": 1,\n  \"timestamp\": \"2026-12-07T12:00:00.000Z\"\n}" },
+            "url": "{{baseUrl}}/api/telemetry/events"
+          }
+        },
+        {
+          "name": "Vehicle clears",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"event_id\": \"{{eventId}}-clear\",\n  \"junction_id\": \"{{junctionId}}\",\n  \"vehicle_id\": \"{{vehicleId}}\",\n  \"vehicle_type\": \"TRUCK\",\n  \"event_type\": \"VEHICLE_CLEARED\",\n  \"direction\": \"N\",\n  \"sequence_no\": 2,\n  \"timestamp\": \"2026-12-07T12:00:05.000Z\"\n}" },
+            "url": "{{baseUrl}}/api/telemetry/events"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operator and controller",
+      "item": [
+        {
+          "name": "Manual green request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"MANUAL_GREEN_REQUEST\",\n  \"direction\": \"E\"\n}" },
+            "url": "{{baseUrl}}/api/junctions/{{junctionId}}/commands"
+          }
+        },
+        {
+          "name": "Return to automatic",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"RETURN_TO_AUTOMATIC\"\n}" },
+            "url": "{{baseUrl}}/api/junctions/{{junctionId}}/commands"
+          }
+        },
+        {
+          "name": "Simulate controller ACK",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"junction_id\": \"{{junctionId}}\",\n  \"result\": \"ACK\"\n}" },
+            "url": "{{baseUrl}}/api/controller/ack"
+          }
+        },
+        {
+          "name": "Simulate delayed ACK",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"junction_id\": \"{{junctionId}}\",\n  \"result\": \"DELAYED_ACK\",\n  \"delay_ms\": 2000\n}" },
+            "url": "{{baseUrl}}/api/controller/ack"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit history",
+      "item": [
+        {
+          "name": "Get filtered history",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/junctions/{{junctionId}}/history?type=VEHICLE_ARRIVED&direction=N&mode=AUTOMATIC&limit=100" }
+        }
+      ]
+    }
+  ]
+}
